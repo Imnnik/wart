@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اینفوگرافیک جامع زگیل‌های پوستی</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Brilliant Blues -->
+    <!-- Application Structure Plan: A single-page, top-to-bottom scrolling infographic designed for a clinical audience. The narrative flow follows a logical diagnostic and treatment pathway: 1. Hero section with key stats. 2. Visual guide to wart types. 3. A diagnostic flowchart. 4. A comparative data visualization of treatment effectiveness. 5. An AI-powered section for generating patient handouts and answering clinical questions using the Gemini API. This structure simplifies complex information and adds intelligent, interactive capabilities. -->
+    <!-- Visualization & Content Choices: 
+        1. Key Stats (HPV types, spontaneous resolution): Goal: Inform. Method: Large number callouts using HTML/CSS for immediate impact.
+        2. Wart Types: Goal: Compare/Inform. Method: A grid of styled cards (HTML/CSS) with images and key features for rapid visual identification.
+        3. Diagnostic Pathway: Goal: Organize/Guide. Method: A flowchart built with styled divs, borders, and flexbox (HTML/CSS) to illustrate the clinical decision-making process.
+        4. Treatment Effectiveness: Goal: Compare. Method: A horizontal bar chart (Chart.js/Canvas) to visually compare the efficacy rates of various treatments.
+        5. AI Assistant: Goal: Extend/Synthesize. Method: Interactive text areas and buttons (HTML/CSS) that call the Gemini API to generate patient-friendly text and answer complex clinical queries, transforming the static infographic into a dynamic tool.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 450px;
+            max-height: 500px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 500px;
+            }
+        }
+        .flowchart-step {
+            border-right: 2px dashed #9ca3af; /* gray-400 */
+            padding-right: 1.5rem;
+            position: relative;
+        }
+        .flowchart-step:last-child {
+            border-right: none;
+        }
+        .flowchart-step::after {
+            content: '◄';
+            position: absolute;
+            right: -11px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #f8fafc;
+            color: #9ca3af;
+            font-size: 1.25rem;
+            padding: 0 0.25rem;
+        }
+        .flowchart-step:last-child::after {
+            content: '';
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-gray-700">
+
+    <div class="container mx-auto px-4 py-12">
+
+        <!-- Header Section -->
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-[#003F5C] mb-4">اینفوگرافیک جامع زگیل‌های پوستی</h1>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">مروری بصری بر اتیولوژی، تشخیص و گزینه‌های درمانی مبتنی بر شواهد برای مدیریت بالینی Verrucae</p>
+        </header>
+
+        <!-- Section 1: The Science Behind Warts -->
+        <section class="mb-20">
+            <h2 class="text-3xl font-bold text-center text-[#7A5195] mb-10">علم در یک نگاه: ویروس پاپیلومای انسانی (HPV)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-[#FFA600]">
+                    <div class="text-6xl font-extrabold text-[#FFA600]">150+</div>
+                    <h3 class="text-xl font-bold mt-4 mb-2 text-gray-800">ژنوتیپ ویروس</h3>
+                    <p class="text-gray-600">بیش از ۱۵۰ نوع HPV شناسایی شده که هر کدام تمایل به بافت خاصی (پوست یا مخاط) دارند.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-[#EF5675]">
+                    <div class="text-6xl font-extrabold text-[#EF5675]">E6 & E7</div>
+                    <h3 class="text-xl font-bold mt-4 mb-2 text-gray-800">انکوپروتئین‌های کلیدی</h3>
+                    <p class="text-gray-600">این پروتئین‌ها با غیرفعال کردن p53 و pRb، باعث تکثیر کنترل‌نشده سلول‌های میزبان می‌شوند.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-[#7A5195]">
+                    <div class="text-6xl font-extrabold text-[#7A5195]">~65%</div>
+                    <h3 class="text-xl font-bold mt-4 mb-2 text-gray-800">بهبود خودبه‌خودی</h3>
+                    <p class="text-gray-600">در کودکان با سیستم ایمنی سالم، اکثر زگیل‌ها طی ۲ سال به طور خودبه‌خودی توسط ایمنی سلولی پاکسازی می‌شوند.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Visual Guide to Wart Types -->
+        <section class="mb-20">
+            <h2 class="text-3xl font-bold text-center text-[#BC5090] mb-10">راهنمای تصویری: شایع‌ترین انواع زگیل</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Verruca Vulgaris -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Verruca_vulgaris.jpg/1024px-Verruca_vulgaris.jpg" alt="Verruca Vulgaris" class="w-full h-48 object-cover">
+                    <div class="p-4 flex-grow">
+                        <h3 class="font-bold text-lg text-[#003F5C]">زگیل معمولی (Vulgaris)</h3>
+                        <p class="text-sm text-gray-600 mt-2">پاپول‌های سفت با سطح خشن (شبیه گل‌کلم)، عمدتاً روی دست‌ها و انگشتان. نقاط سیاه (مویرگ‌های ترومبوزه) مشخصه آن است.</p>
+                    </div>
+                </div>
+                <!-- Verruca Plantaris -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Plantar_wart.jpg/1200px-Plantar_wart.jpg" alt="Verruca Plantaris" class="w-full h-48 object-cover">
+                    <div class="p-4 flex-grow">
+                        <h3 class="font-bold text-lg text-[#003F5C]">زگیل کف پا (Plantaris)</h3>
+                        <p class="text-sm text-gray-600 mt-2">ضایعات دردناک در کف پا که خطوط پوست را قطع می‌کنند. به دلیل فشار، اغلب به داخل رشد می‌کنند (اندوفیتیک).</p>
+                    </div>
+                </div>
+                <!-- Verruca Plana -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Verruca_plana_chin.jpg/1200px-Verruca_plana_chin.jpg" alt="Verruca Plana" class="w-full h-48 object-cover">
+                    <div class="p-4 flex-grow">
+                        <h3 class="font-bold text-lg text-[#003F5C]">زگیل مسطح (Plana)</h3>
+                        <p class="text-sm text-gray-600 mt-2">پاپول‌های کوچک، صاف و متعدد، همرنگ پوست. بیشتر روی صورت و پشت دست‌ها. پدیده کوبنر شایع است.</p>
+                    </div>
+                </div>
+                <!-- Condylomata Acuminata -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Condylomata_acuminata_on_the_vulva.jpg/1024px-Condylomata_acuminata_on_the_vulva.jpg" alt="Condylomata Acuminata" class="w-full h-48 object-cover">
+                    <div class="p-4 flex-grow">
+                        <h3 class="font-bold text-lg text-[#003F5C]">زگیل آنوژنیتال (Condylomata)</h3>
+                        <p class="text-sm text-gray-600 mt-2">ضایعات نرم، مرطوب و اغلب گل‌کلمی‌شکل در نواحی تناسلی و مقعدی. یک STI ناشی از HPV نوع ۶ و ۱۱.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Diagnostic Pathway -->
+        <section class="mb-20">
+            <h2 class="text-3xl font-bold text-center text-[#FF764A] mb-10">مسیر تشخیصی زگیل</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <div class="flex flex-col md:flex-row justify-between items-stretch text-center">
+                    <!-- Step 1 -->
+                    <div class="flowchart-step flex-1 p-4 flex flex-col items-center justify-center">
+                        <div class="text-4xl mb-3">🔬</div>
+                        <h3 class="font-bold text-lg text-gray-800">۱. معاینه بالینی</h3>
+                        <p class="text-sm text-gray-600 mt-2">تشخیص اولیه بر اساس مورفولوژی و محل ضایعه است.</p>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="flowchart-step flex-1 p-4 flex flex-col items-center justify-center mt-8 md:mt-0">
+                        <div class="text-4xl mb-3">🔪</div>
+                        <h3 class="font-bold text-lg text-gray-800">۲. تراشیدن (Paring)</h3>
+                        <p class="text-sm text-gray-600 mt-2"><strong>یافته کلیدی:</strong> مشاهده نقاط سیاه (مویرگ‌های ترومبوزه) و قطع شدن خطوط پوست.</p>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="flowchart-step flex-1 p-4 flex flex-col items-center justify-center mt-8 md:mt-0">
+                        <div class="text-4xl mb-3">🔍</div>
+                        <h3 class="font-bold text-lg text-gray-800">۳. درموسکوپی</h3>
+                        <p class="text-sm text-gray-600 mt-2">بزرگنمایی به تأیید وجود مویرگ‌های پاپیلاری کمک می‌کند.</p>
+                    </div>
+                    <!-- Step 4 -->
+                    <div class="flowchart-step flex-1 p-4 flex flex-col items-center justify-center mt-8 md:mt-0">
+                        <div class="text-4xl mb-3">🧬</div>
+                        <h3 class="font-bold text-lg text-gray-800">۴. بیوپسی (در موارد نادر)</h3>
+                        <p class="text-sm text-gray-600 mt-2">برای موارد آتیپیک، مقاوم به درمان یا شک به بدخیمی (SCC).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Treatment Effectiveness -->
+        <section class="mb-20">
+            <h2 class="text-3xl font-bold text-center text-[#003F5C] mb-4">مقایسه اثربخشی درمان‌ها</h2>
+            <p class="text-lg text-center text-gray-600 max-w-3xl mx-auto mb-10">این نمودار، نرخ تقریبی پاکسازی کامل را برای درمان‌های رایج نمایش می‌دهد. انتخاب نهایی به نوع زگیل، محل و شرایط بیمار بستگی دارد.</p>
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <div class="chart-container">
+                    <canvas id="treatmentChart"></canvas>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 5: AI Assistant -->
+        <section>
+            <h2 class="text-3xl font-bold text-center text-[#7A5195] mb-10">دستیار هوش مصنوعی بالینی ✨</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Patient Handout Generator -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-[#FFA600]">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">ایجاد جزوه برای بیمار ✨</h3>
+                    <p class="text-gray-600 mb-4">با کلیک روی دکمه زیر، یک خلاصه ساده و قابل فهم از اطلاعات زگیل‌ها برای ارائه به بیمار ایجاد کنید.</p>
+                    <button id="generateHandoutBtn" class="bg-[#FFA600] text-white font-bold py-2 px-4 rounded-lg hover:bg-opacity-90 transition-all w-full">ایجاد جزوه</button>
+                    <div id="handoutLoader" class="hidden loader"></div>
+                    <div id="handoutResult" class="mt-4 p-4 bg-gray-100 rounded-md text-gray-700 whitespace-pre-wrap hidden"></div>
+                </div>
+
+                <!-- Clinical Q&A -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-[#EF5675]">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">پرسش و پاسخ بالینی ✨</h3>
+                    <p class="text-gray-600 mb-4">سؤال بالینی خود را در مورد زگیل‌ها بپرسید تا پاسخی مبتنی بر شواهد دریافت کنید.</p>
+                    <textarea id="clinicalQuestionInput" class="w-full p-2 border border-gray-300 rounded-md mb-2" rows="3" placeholder="مثال: رویکرد درمانی برای زگیل‌های پری‌انگوال مقاوم در یک بیمار دیابتی چیست؟"></textarea>
+                    <button id="askQuestionBtn" class="bg-[#EF5675] text-white font-bold py-2 px-4 rounded-lg hover:bg-opacity-90 transition-all w-full">دریافت پاسخ</button>
+                    <div id="questionLoader" class="hidden loader"></div>
+                    <div id="questionResult" class="mt-4 p-4 bg-gray-100 rounded-md text-gray-700 whitespace-pre-wrap hidden"></div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('treatmentChart').getContext('2d');
+
+            const treatmentData = {
+                labels: [
+                    'برداشت جراحی / کورتاژ',
+                    'کرم ۵-فلورواوراسیل (5-FU)',
+                    'بلئومایسین داخل ضایعه‌ای',
+                    ['ایمونوتراپی داخل ضایعه‌ای', '(کاندیدا، MMR)'],
+                    'لیزر Pulsed-Dye (PDL)',
+                    'اسید سالیسیلیک موضعی',
+                    'کرایوتراپی با نیتروژن مایع',
+                    'کرم ایمی‌کیمود ۵٪'
+                ],
+                datasets: [{
+                    label: 'نرخ تقریبی پاکسازی کامل',
+                    data: [95, 95, 90, 85, 80, 75, 70, 65],
+                    backgroundColor: [
+                        '#003f5c',
+                        '#374c80',
+                        '#7a5195',
+                        '#bc5090',
+                        '#ef5675',
+                        '#ff764a',
+                        '#ffa600',
+                        '#d4d4d8' // gray-300
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 2,
+                    borderRadius: 5
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: treatmentData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'نرخ اثربخشی (%)',
+                                font: {
+                                    size: 14,
+                                    family: 'Vazirmatn',
+                                    weight: 'bold'
+                                },
+                                color: '#4b5563'
+                            },
+                            ticks: {
+                                font: {
+                                    family: 'Vazirmatn'
+                                }
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                font: {
+                                    size: 12,
+                                    family: 'Vazirmatn'
+                                },
+                                color: '#1f2937'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#003F5C',
+                            titleFont: {
+                                size: 16,
+                                family: 'Vazirmatn'
+                            },
+                            bodyFont: {
+                                size: 14,
+                                family: 'Vazirmatn'
+                            },
+                            callbacks: {
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    if (Array.isArray(label)) {
+                                      return label.join(' ');
+                                    } else {
+                                      return label;
+                                    }
+                                },
+                                label: function(context) {
+                                    return `اثربخشی: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Gemini API Integration
+            const generateHandoutBtn = document.getElementById('generateHandoutBtn');
+            const handoutLoader = document.getElementById('handoutLoader');
+            const handoutResult = document.getElementById('handoutResult');
+            
+            const askQuestionBtn = document.getElementById('askQuestionBtn');
+            const clinicalQuestionInput = document.getElementById('clinicalQuestionInput');
+            const questionLoader = document.getElementById('questionLoader');
+            const questionResult = document.getElementById('questionResult');
+
+            const infographicContext = `
+                اطلاعات پایه در مورد زگیل های پوستی برای استفاده در پاسخ به سوالات:
+                - اتیولوژی: ویروس پاپیلومای انسانی (HPV) با بیش از 150 نوع.
+                - پاتوفیزیولوژی: انکوپروتئین های E6 و E7 باعث تکثیر سلولی می شوند.
+                - بهبود: حدود 65 درصد در کودکان به طور خود به خودی بهبود می یابد.
+                - انواع شایع: معمولی (Vulgaris)، کف پا (Plantaris)، مسطح (Plana)، آنوژنیتال (Condylomata).
+                - تشخیص: معاینه، تراشیدن (مشاهده نقاط سیاه)، درموسکوپی.
+                - درمان ها و اثربخشی تقریبی: برداشت جراحی (95%)، 5-FU (95%)، بلئومایسین (90%)، ایمونوتراپی (85%)، لیزر PDL (80%)، اسید سالیسیلیک (75%)، کرایوتراپی (70%)، ایمی‌کیمود (65%).
+            `;
+
+            async function callGemini(prompt, loaderElement, resultElement) {
+                loaderElement.style.display = 'block';
+                resultElement.style.display = 'none';
+                
+                const apiKey = ""; // Leave empty, will be handled by the environment
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ role: "user", parts: [{ text: prompt }] }]
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`خطای شبکه: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.candidates && result.candidates.length > 0) {
+                        const text = result.candidates[0].content.parts[0].text;
+                        resultElement.textContent = text;
+                    } else {
+                        throw new Error("پاسخی از مدل دریافت نشد.");
+                    }
+
+                } catch (error) {
+                    resultElement.textContent = `متاسفانه خطایی رخ داد: ${error.message}`;
+                } finally {
+                    loaderElement.style.display = 'none';
+                    resultElement.style.display = 'block';
+                }
+            }
+
+            generateHandoutBtn.addEventListener('click', () => {
+                const prompt = `
+                    بر اساس اطلاعات زیر، یک جزوه آموزشی کوتاه و بسیار ساده به زبان فارسی برای یک بیمار که به تازگی با تشخیص زگیل مواجه شده، بنویس. 
+                    این جزوه باید شامل موارد زیر باشد:
+                    1. زگیل چیست؟ (به زبان ساده توضیح دهید که یک عفونت ویروسی خوش‌خیم است)
+                    2. چرا به وجود می‌آید؟ (اشاره به ویروس HPV و مسری بودن آن)
+                    3. آیا خطرناک است؟ (تاکید بر خوش‌خیم بودن در اکثر موارد)
+                    4. گزینه‌های درمانی رایج چیست؟ (فقط نام چند روش ساده مانند کرم‌های موضعی و فریز کردن را ذکر کنید، بدون درصد و جزئیات پیچیده)
+                    5. چه زمانی باید به پزشک مراجعه کرد؟ (اگر دردناک، در حال گسترش یا در نواحی حساس باشد)
+                    
+                    لحن متن باید آرامش‌بخش و آموزنده باشد. از اصطلاحات پیچیده پزشکی خودداری کنید.
+
+                    اطلاعات مرجع: ${infographicContext}
+                `;
+                callGemini(prompt, handoutLoader, handoutResult);
+            });
+
+            askQuestionBtn.addEventListener('click', () => {
+                const question = clinicalQuestionInput.value;
+                if (!question.trim()) {
+                    alert("لطفاً سوال خود را وارد کنید.");
+                    return;
+                }
+
+                const prompt = `
+                    شما یک دستیار هوش مصنوعی برای یک متخصص پوست هستید. بر اساس اطلاعات بالینی زیر و دانش عمومی پزشکی خود، به سوال زیر پاسخ دهید. پاسخ باید دقیق، مبتنی بر شواهد و مناسب برای یک متخصص باشد.
+
+                    اطلاعات زمینه:
+                    ${infographicContext}
+
+                    سوال کاربر:
+                    "${question}"
+                `;
+                callGemini(prompt, questionLoader, questionResult);
+            });
+        });
+    </script>
+
+</body>
+</html>
